@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industrial IoT Sentinel | CLI demos</title>
+<meta name="description" content="Watch Industrial IoT Sentinel track vessel occupancy, enforce zone access and recover movements from SQLite.">
+<style>
+:root{color-scheme:dark;--text:#e7eefb;--muted:#b2c4e0;--blue:#9bd4ff}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:var(--text);font:1rem/1.6 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:clamp(28px,6vw,72px) 24px}header{border-bottom:1px solid #314464;padding-bottom:2rem}h1{font-size:clamp(2.4rem,7vw,4.5rem);line-height:1.05;letter-spacing:-.05em;margin:0 0 1rem}h2{line-height:1.2;margin:0}p{color:var(--muted);max-width:68ch}a{color:var(--blue)}a:focus-visible{outline:3px solid #80edc5;outline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.5rem}.button{border:1px solid #416e9e;border-radius:.55rem;padding:.55rem 1rem;text-decoration:none;font-weight:700}.primary{background:#1764b8;color:#fff}section{margin-top:2rem}img{border:1px solid #314464;border-radius:14px;display:block;width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#141f32;border-radius:.6rem}summary{cursor:pointer;color:var(--blue);margin:.7rem 0}
+</style>
+<main>
+<header>
+<h1>Industrial IoT Sentinel</h1>
+<p>A Python toolkit for keeping vessel occupancy consistent when badge events are retried or a process restarts. Sentinel enforces zone capacity and crew access, records movements in SQLite, and validates industrial sensor readings.</p>
+<nav aria-label="Project links">
+<a class="button primary" href="#demo">Watch the demos</a>
+<a class="button" href="https://github.com/brunnojob/industrial-iot-sentinel">View on GitHub</a>
+<a class="button" href="https://brunnojob.github.io/devstart-lab/proofs/industrial-iot-sentinel/">Execution evidence</a>
+</nav>
+</header>
+<section id="demo">
+<h2>Track who is on board</h2>
+<p>Run the sample movement file and watch embarkation and disembarkation update the count. The recording uses the Python CLI and a fictional vessel.</p>
+<img src="occupancy.gif" width="860" height="370" alt="Onboard count climbs from one to two as the crew and supervisor board, then drops to one as the crew leaves.">
+</section>
+<section>
+<h2>Replay safely and recover state</h2>
+<p>Submit the same movements twice, try a prohibited bridge entry, and open the journal from a fresh process.</p>
+<img src="replay.gif" width="860" height="370" alt="Three duplicate movements are acknowledged, the bridge entry is rejected, and SQLite restores one person on board from three committed events.">
+</section>
+<section>
+<h2>Run locally</h2>
+<p>Requires Python 3.11 or newer.</p>
+<pre><code>git clone https://github.com/brunnojob/industrial-iot-sentinel.git
+cd industrial-iot-sentinel
+python events.py examples/vessel.json --database .local/twin.db --atomic-batch --ack-jsonl &lt; examples/movements.jsonl</code></pre>
+<a href="https://github.com/brunnojob/industrial-iot-sentinel#contribute">Contribute on GitHub</a>
+</section>
+</main>
+</html>
