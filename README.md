@@ -1,17 +1,42 @@
 # Industrial IoT Sentinel
 
-[View execution evidence](https://brunnojob.github.io/devstart-lab/proofs/industrial-iot-sentinel/)
+**Track who is on board, enforce zone access, and validate industrial sensor data.**
 
-An operational vessel occupancy twin with zone capacity, personnel roles, and idempotent movements recovered from a SQLite journal.
+[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Watch_the_demo-0969DA?style=for-the-badge)](https://brunnojob.github.io/industrial-iot-sentinel/)
+[![Run locally](https://img.shields.io/badge/Quickstart-Run_locally-0969DA?style=for-the-badge)](#run)
+[![GitHub stars](https://img.shields.io/github/stars/brunnojob/industrial-iot-sentinel?style=for-the-badge&color=0969da)](https://github.com/brunnojob/industrial-iot-sentinel/stargazers)
+
+## What it solves
+
+Badge events can be retried, processes can restart, and sensor feeds can arrive late or out of order. Sentinel models vessel occupancy from movement events, checks crew roles and capacity before admitting entries, and stores accepted movements in SQLite so occupancy can be recovered after a restart. The Python sensor service converts raw readings to engineering units and checks quality, freshness, and sequence order.
+
+| Operational problem | Sentinel behavior |
+| --- | --- |
+| A crew member enters a restricted or full zone | Checks role permissions and vessel and zone capacity before recording the movement. |
+| The same input arrives again | Recognizes equivalent event IDs and preserves the original counts. |
+| A process restarts | Reconstructs occupancy from committed movements in the SQLite journal. |
+| A sensor sends invalid or stale data | Rejects the reading and tracks missing sequence numbers per sensor. |
+
+## Watch it run
+
+These animations summarize output from the real Python CLI using a fictional vessel and roster.
+
+### Track onboard occupancy
+
+![CLI output showing a crew embarkation, a supervisor boarding, and the crew disembarking](docs/occupancy.gif)
+
+### Replay events and recover from SQLite
+
+![CLI output showing duplicate acknowledgements, denied bridge access, and a recovered snapshot](docs/replay.gif)
 
 ## Run
 
-Requirements: Python 3.11+.
+Requires Python 3.11 or newer. Clone the repository and run the sample from its root.
 
 ```sh
-python -m unittest discover
-python -m unittest discover -s cloud
-python events.py examples/vessel.json --database .local/twin.db < examples/movements.jsonl > result.json
+git clone https://github.com/brunnojob/industrial-iot-sentinel.git
+cd industrial-iot-sentinel
+python events.py examples/vessel.json --database .local/twin.db --atomic-batch --ack-jsonl < examples/movements.jsonl
 ```
 
 ## Behavior
@@ -38,19 +63,15 @@ Errors go to stderr with exit status 2. Parse failures identify the input line. 
 
 ## Optional report archive
 
-Export a JSON report from the command above, then run `python cloud/sync.py enqueue result.json --project industrial-iot-sentinel` and `python cloud/sync.py sync`. Synchronization requires `BRUNNODEV_ACCESS_TOKEN` and the external operations API; the local outbox retains unacknowledged reports.
+To export a single snapshot to `result.json`, run `python events.py examples/vessel.json --database .local/twin.db < examples/movements.jsonl > result.json`. Then run `python cloud/sync.py enqueue result.json --project industrial-iot-sentinel` and `python cloud/sync.py sync`. Synchronization requires `BRUNNODEV_ACCESS_TOKEN` and the external operations API; the local outbox retains unacknowledged reports.
 
 ## License
 
 Original source and documentation are MIT licensed; see [LICENSE](LICENSE). Third-party dependencies and media retain their respective terms. Maintained by [Brunno Dev](https://brunnodev.store).
 
-## Implementation update
+## Contribute
 
-Sensor specifications require finite calibration endpoints and unique sensor identifiers. Readings reject invalid clocks, timestamps, non-finite values and invalid sequence numbers before advancing sensor state.
-
-Contributors: [brunnojob](https://github.com/brunnojob) and [ineedfoundmyway](https://github.com/ineedfoundmyway).
-
-Current improvements use the requested trailer: `Co-authored-by: notalkolitc <335617c1+notalkolitc@users.noreply.github.com>`.
+Run `python -m unittest discover` and `python -m unittest discover -s cloud` before submitting a change. Open an [issue](https://github.com/brunnojob/industrial-iot-sentinel/issues) to report a bug or share a reproducible vessel or sensor scenario.
 
 ## Execution proof
 
@@ -58,7 +79,7 @@ Current improvements use the requested trailer: `Co-authored-by: notalkolitc <33
 
 ![Recorded program execution](docs/proof/execution.svg)
 
-[Verified run](https://github.com/brunnojob/industrial-iot-sentinel/actions/runs/38017991930) · [Execution report](docs/proof/evidence.json)
+[Execution evidence site](https://brunnojob.github.io/devstart-lab/proofs/industrial-iot-sentinel/) · [Verified run](https://github.com/brunnojob/industrial-iot-sentinel/actions/runs/38017991930) · [Execution report](docs/proof/evidence.json)
 
 Run `python .proof/record.py` after installing the prerequisites above. The scenarios execute repository code and verify exit codes and expected output. CI publishes `execution-proof` with the transcript, input fingerprints and source commit. The downloadable report identifies the exact tested version; the workflow badge tracks the latest run.
 
